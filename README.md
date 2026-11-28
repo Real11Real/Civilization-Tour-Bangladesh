@@ -40,7 +40,7 @@ npm run build    # production build in dist/
 npm run preview
 ```
 
-Deep links: `#/era/<id>` (e.g. `#/era/pala`), or `?world=<id>` to jump straight into a world.
+Deep links: `#<id>` (e.g. `#pala`, `#modern`), or `?world=<id>` to jump straight into a world. Era ids: `wari`, `pundra`, `pala`, `sultanate`, `mughal`, `colonial`, `language`, `liberation`, `modern`.
 
 ## Deploy
 

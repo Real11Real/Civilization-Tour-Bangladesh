@@ -201,7 +201,7 @@ class App {
 
   _route() {
     const params = new URLSearchParams(location.search);
-    const m = location.hash.match(/#\/era\/(\w+)/) || (params.get('world') ? [0, params.get('world')] : null);
+    const m = location.hash.match(/^#(?:\/era\/)?([a-z]+)$/) || (params.get('world') ? [0, params.get('world')] : null);
     if (!m) return false;
     const i = ERAS.findIndex((e) => e.id === m[1]);
     if (i < 0) return false;
@@ -280,7 +280,9 @@ class App {
     this.world = world;
     this.engine.setController(world);
     this.state = 'world';
-    if (location.hash !== `#/era/${era.id}`) history.replaceState(null, '', `#/era/${era.id}`);
+    if (location.hash !== `#${era.id}`) {
+      try { history.replaceState(null, '', `#${era.id}`); } catch { /* sandboxed */ }
+    }
     this.hud.enterWorld(world);
     world.enter();
     this._fillPause();
@@ -303,7 +305,7 @@ class App {
     this.hud.leaveWorld();
     this.world.dispose();
     this.world = null;
-    history.replaceState(null, '', location.pathname + location.search.replace(/[?&]world=\w+/, ''));
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]world=\w+/, '')); } catch { /* sandboxed */ }
     this.engine.setController(this.mapController);
     audio.setScene({ drone: 1, wind: 0.35 });
     this.map.override = null;
