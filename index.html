@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>বাংলার সভ্যতা · Civilization Tour Bangladesh</title>
+    <meta name="description" content="An interactive 3D time-travel through 2,500 years of civilizations in Bangladesh — from Wari-Bateshwar to modern Dhaka. Walk each era in first person." />
+    <meta name="theme-color" content="#0b0d10" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8643c'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23e8bb62'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="gl" tabindex="0" aria-label="3D view"></canvas>
+    <div class="fx-vignette"></div>
+    <div class="fx-grain"></div>
+
+    <section id="intro">
+      <div class="intro-top">
+        <div class="seg lang-seg"><button data-lang="bn">বাংলা</button><button data-lang="en">EN</button></div>
+      </div>
+      <div class="intro-inner">
+        <div class="intro-kicker" data-i18n="kicker"></div>
+        <h1 class="intro-title" data-i18n="title"></h1>
+        <p class="intro-sub" data-i18n="sub"></p>
+        <div class="intro-eras"></div>
+        <button class="btn intro-begin" disabled><span data-i18n="begin"></span></button>
+        <div class="intro-load"><i></i></div>
+        <div class="intro-note" data-i18n="note"></div>
+      </div>
+    </section>
+
+    <section id="veil" aria-live="polite">
+      <div>
+        <div class="veil-kicker"></div>
+        <div class="veil-name"></div>
+        <div class="veil-sub"></div>
+        <div class="veil-bar"><i></i></div>
+        <div class="veil-tip"></div>
+      </div>
+    </section>
+
+    <section id="pause" role="dialog" aria-modal="true">
+      <div class="pause-panel">
+        <h2 data-i18n="paused"></h2>
+        <div class="pause-sub"></div>
+        <div class="pause-actions">
+          <button class="btn solid" data-p="resume"><span data-i18n="resume"></span></button>
+          <button class="btn ghost" data-p="timeline"><span data-i18n="back"></span></button>
+        </div>
+        <div class="pause-label" data-i18n="jump"></div>
+        <div class="era-grid"></div>
+        <div class="pause-label" data-i18n="settings"></div>
+        <div class="pause-row">
+          <div class="seg lang-seg"><button data-lang="bn">বাংলা</button><button data-lang="en">EN</button></div>
+          <div class="seg q-seg"><button data-q="low"></button><button data-q="medium"></button><button data-q="high"></button></div>
+          <button class="btn ghost" data-p="sound"><span data-i18n="sound"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
