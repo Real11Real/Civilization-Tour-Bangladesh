@@ -1,12 +1,16 @@
 // Procedural sky dome (gradient + sun + drifting clouds) and animated water.
 import * as THREE from 'three';
 import { uTime } from '../core/engine.js';
+import { quality } from '../core/quality.js';
 
 const SKY_NOISE = /* glsl */ `
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
   return mix(mix(hsh(i),hsh(i+vec2(1,0)),u.x), mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),u.x), u.y); }
-float fbm(vec2 p){ float s=0.0, a=0.5; for(int i=0;i<5;i++){ s+=a*vn(p); p*=2.03; a*=0.5; } return s; }
+#ifndef OCT
+#define OCT 5
+#endif
+float fbm(vec2 p){ float s=0.0, a=0.5; for(int i=0;i<OCT;i++){ s+=a*vn(p); p*=2.03; a*=0.5; } return s; }
 `;
 
 export function makeSky(env) {
@@ -54,6 +58,7 @@ export function makeSky(env) {
     depthWrite: false,
     depthTest: true,
     fog: false,
+    defines: { OCT: quality.get().cheap ? 3 : 5 },
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), mat);
   mesh.scale.setScalar(1800);
@@ -120,6 +125,7 @@ export function makeWater(size, level, env) {
     transparent: true,
     depthWrite: true,
     fog: true,
+    defines: { OCT: quality.get().cheap ? 2 : 5 },
   });
   mat.uniforms.uTime = uTime;
   const geo = new THREE.PlaneGeometry(size, size, 1, 1);

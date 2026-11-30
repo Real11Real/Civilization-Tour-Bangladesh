@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { rng } from '../core/util.js';
 import { uTime } from '../core/engine.js';
+import { quality } from '../core/quality.js';
 
 const texCache = new Map();
 const matCache = new Map();
@@ -444,10 +445,18 @@ const GEN = {
   },
 };
 
+function fitCanvas(src, max) {
+  if (src.width <= max) return src;
+  const [c, ctx] = makeCanvas(max);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, 0, max, max);
+  return c;
+}
+
 export function getTexture(kind, opts = {}) {
   const key = kind + JSON.stringify(opts);
   if (texCache.has(key)) return texCache.get(key);
-  const canvas = GEN[kind](opts);
+  const canvas = fitCanvas(GEN[kind](opts), quality.get().texSize);
   const tex = toTex(canvas, { srgb: kind !== 'noise' });
   texCache.set(key, tex);
   return tex;
@@ -594,7 +603,7 @@ export function getMaterial(key) {
     side: d.side || THREE.FrontSide,
     color: d.color || '#ffffff',
   });
-  triplanar(mat, { scale: d.scale, bump: d.bump });
+  triplanar(mat, { scale: d.scale, bump: quality.get().cheap ? 0 : d.bump });
   matCache.set(key, mat);
   sharedMaterials.add(mat);
   return mat;

@@ -7,8 +7,8 @@
     <meta name="description" content="An interactive 3D time-travel through 2,500 years of civilizations in Bangladesh — from Wari-Bateshwar to modern Dhaka. Walk each era in first person." />
     <meta name="theme-color" content="#0b0d10" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8643c'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23e8bb62'/%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="./assets/dev-B5ZDNauL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/dev-r6PXE2VL.css">
+    <script type="module" crossorigin src="./assets/dev-BCD4UfVG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/dev-r21TB1RU.css">
   </head>
   <body>
     <canvas id="gl" tabindex="0" aria-label="3D view"></canvas>
@@ -53,9 +53,18 @@
         <div class="pause-label" data-i18n="settings"></div>
         <div class="pause-row">
           <div class="seg lang-seg"><button data-lang="bn">বাংলা</button><button data-lang="en">EN</button></div>
-          <div class="seg q-seg"><button data-q="low"></button><button data-q="medium"></button><button data-q="high"></button></div>
+          <div class="seg q-seg"><button data-q="lite"></button><button data-q="low"></button><button data-q="medium"></button><button data-q="high"></button></div>
           <button class="btn ghost" data-p="sound"><span data-i18n="sound"></span></button>
         </div>
+      </div>
+    </section>
+
+    <section id="gpu-lost" role="alertdialog" aria-modal="true" aria-labelledby="gpu-lost-title">
+      <div class="lost-panel">
+        <h2 id="gpu-lost-title" data-i18n="lostTitle"></h2>
+        <p data-i18n="lostText"></p>
+        <button class="btn solid" data-lost="restart"><span data-i18n="lostBtn"></span></button>
+        <p class="lost-note" data-i18n="lostNote"></p>
       </div>
     </section>
 

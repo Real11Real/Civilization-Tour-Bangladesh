@@ -221,10 +221,20 @@ function buildTextures() {
     return lerp(lerp(a(x0, y0), a(x1, y0), tx), lerp(a(x0, y1), a(x1, y1), tx), ty);
   };
   const solid = (u, v) => sharp[(Math.floor(clamp(v, 0, 0.999) * 256) * 256 + Math.floor(clamp(u, 0, 0.999) * 256)) * 4 + 3] / 255;
-  const colorTex = new THREE.CanvasTexture(c);
+  const fit = (src) => {
+    const S = quality.get().mapTex;
+    if (S >= TEX) return src;
+    const d = document.createElement('canvas');
+    d.width = d.height = S;
+    const dctx = d.getContext('2d');
+    dctx.imageSmoothingQuality = 'high';
+    dctx.drawImage(src, 0, 0, S, S);
+    return d;
+  };
+  const colorTex = new THREE.CanvasTexture(fit(c));
   colorTex.colorSpace = THREE.SRGBColorSpace;
   colorTex.anisotropy = 8;
-  const emisTex = new THREE.CanvasTexture(e);
+  const emisTex = new THREE.CanvasTexture(fit(e));
   emisTex.colorSpace = THREE.SRGBColorSpace;
   return { colorTex, emisTex, mask, solid };
 }
@@ -306,7 +316,7 @@ export class MapScene {
     const sun = new THREE.DirectionalLight('#ffd2a0', 3.2);
     sun.position.set(-60, 45, 30);
     sun.castShadow = q.shadows;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(q.shadowSize, q.shadowSize);
     Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 250 });
     sun.shadow.bias = -0.0008;
     sun.shadow.normalBias = 0.05;

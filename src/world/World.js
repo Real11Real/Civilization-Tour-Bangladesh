@@ -80,7 +80,7 @@ export class World {
     await nextFrame();
 
     // ground
-    const painter = new GroundPainter(def.size, q.name === 'low' ? 1024 : 2048, def.seed);
+    const painter = new GroundPainter(def.size, q.ground, def.seed);
     def.paint(painter, this);
     painter.grain(0.12);
     this.painter = painter;

@@ -51,9 +51,18 @@
         <div class="pause-label" data-i18n="settings"></div>
         <div class="pause-row">
           <div class="seg lang-seg"><button data-lang="bn">বাংলা</button><button data-lang="en">EN</button></div>
-          <div class="seg q-seg"><button data-q="low"></button><button data-q="medium"></button><button data-q="high"></button></div>
+          <div class="seg q-seg"><button data-q="lite"></button><button data-q="low"></button><button data-q="medium"></button><button data-q="high"></button></div>
           <button class="btn ghost" data-p="sound"><span data-i18n="sound"></span></button>
         </div>
+      </div>
+    </section>
+
+    <section id="gpu-lost" role="alertdialog" aria-modal="true" aria-labelledby="gpu-lost-title">
+      <div class="lost-panel">
+        <h2 id="gpu-lost-title" data-i18n="lostTitle"></h2>
+        <p data-i18n="lostText"></p>
+        <button class="btn solid" data-lost="restart"><span data-i18n="lostBtn"></span></button>
+        <p class="lost-note" data-i18n="lostNote"></p>
       </div>
     </section>
 

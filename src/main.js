@@ -43,9 +43,17 @@ const DICT = {
   jump: { bn: 'অন্য যুগে যান', en: 'Travel to another era' },
   settings: { bn: 'সেটিংস', en: 'Settings' },
   sound: { bn: 'শব্দ চালু/বন্ধ', en: 'Sound on/off' },
+  q_lite: { bn: 'অতি হালকা', en: 'Lite' },
   q_low: { bn: 'হালকা', en: 'Low' },
   q_medium: { bn: 'মাঝারি', en: 'Medium' },
   q_high: { bn: 'উচ্চ', en: 'High' },
+  lostTitle: { bn: 'গ্রাফিক্স থেমে গেছে', en: 'The 3D view stopped' },
+  lostText: {
+    bn: 'এই ডিভাইসের গ্রাফিক্স প্রসেসর ত্রিমাত্রিক দৃশ্যটি চালাতে পারেনি। হালকা গ্রাফিক্সে আবার চালু করলে সাধারণত ঠিকমতো চলে।',
+    en: 'This device’s graphics processor could not keep the 3D scene running. Restarting with lighter graphics usually fixes it.',
+  },
+  lostBtn: { bn: 'হালকা গ্রাফিক্সে আবার চালু করুন', en: 'Restart with lighter graphics' },
+  lostNote: { bn: 'আগের জায়গাতেই ফিরে আসবেন।', en: 'You will come back to where you were.' },
   qnote: { bn: 'গ্রাফিক্স মান পরের বার কোনো যুগে ঢুকলে কার্যকর হবে।', en: 'Graphics quality applies the next time you enter an era.' },
 };
 
@@ -82,6 +90,11 @@ class App {
     };
     this._wireIntro();
     this._wirePause();
+    this.engine.onLost = () => this.contextLost();
+    document.querySelector('[data-lost="restart"]').addEventListener('click', () => {
+      quality.set(quality.lighter());
+      location.reload();
+    });
     applyDict(document, DICT);
     onLang(() => {
       applyDict(document, DICT);
@@ -207,6 +220,14 @@ class App {
     if (i < 0) return false;
     if (this.state === 'timeline' || (this.state === 'world' && this.world?.def.id !== m[1])) this.enterEra(i);
     return true;
+  }
+
+  contextLost() {
+    // the GPU dropped the WebGL context: silence the world and offer a lighter restart
+    audio.setScene({});
+    if (this.world?.player) this.world.player.enabled = false;
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    document.getElementById('gpu-lost').classList.add('open');
   }
 
   isComplete(id) {

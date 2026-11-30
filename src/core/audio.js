@@ -1,6 +1,6 @@
 // Fully procedural soundscape (no audio files): ambience beds, wildlife,
 // crowd murmur, tanpura drone, bells, traffic and UI sounds via WebAudio.
-import { safeStorage } from './util.js';
+import { safeStorage, isTouchDevice } from './util.js';
 
 const store = safeStorage();
 
@@ -195,7 +195,7 @@ export class AudioEngine {
       const l = this._lfo(0.08, 0.03 * p.chant, g.gain);
       keep(g, fA, fB, l);
     }
-    if (p.birds) bed.alive.push(this._every(0.6 / p.birds, 3.2 / p.birds, () => this._chirp(bus)));
+    if (p.birds) bed.alive.push(this._every(1.8 / p.birds, 6 / p.birds, () => this._chirp(bus)));
     if (p.koel) bed.alive.push(this._every(9, 22, () => this._koel(bus)));
     if (p.crows) bed.alive.push(this._every(3, 9, () => this._crow(bus)));
     if (p.bells) bed.alive.push(this._every(6, 14, () => this.bell(bus, 0.12 * p.bells)));
@@ -228,20 +228,33 @@ export class AudioEngine {
   }
 
   _chirp(bus) {
+    // a short warbled bird call: frequency-modulated sine, band-passed, soft
     const ctx = this.ctx, t = this.now;
-    const notes = 2 + Math.floor(Math.random() * 4);
-    const base = 2400 + Math.random() * 2600;
-    const pan = ctx.createStereoPanner(); pan.pan.value = Math.random() * 2 - 1;
+    const notes = 1 + Math.floor(Math.random() * 3);
+    const base = 2200 + Math.random() * 1800;
+    const pan = ctx.createStereoPanner(); pan.pan.value = Math.random() * 1.6 - 0.8;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = base * 1.1; bp.Q.value = 0.9;
+    const out = ctx.createGain(); out.gain.value = 0.55;
+    bp.connect(out).connect(pan);
     pan.connect(bus); pan.connect(this.reverbSend);
     for (let i = 0; i < notes; i++) {
+      const st = t + i * (0.13 + Math.random() * 0.12);
+      const dur = 0.09 + Math.random() * 0.12;
       const o = ctx.createOscillator(); o.type = 'sine';
+      const mod = ctx.createOscillator(); mod.type = 'sine';
+      mod.frequency.value = 22 + Math.random() * 30;
+      const depth = ctx.createGain(); depth.gain.value = base * (0.06 + Math.random() * 0.08);
+      mod.connect(depth).connect(o.frequency);
+      const f0 = base * (0.85 + Math.random() * 0.3);
+      o.frequency.setValueAtTime(f0, st);
+      o.frequency.exponentialRampToValueAtTime(f0 * (Math.random() < 0.5 ? 0.78 : 1.18), st + dur);
       const g = ctx.createGain();
-      const st = t + i * (0.07 + Math.random() * 0.06);
-      o.frequency.setValueAtTime(base * (0.9 + Math.random() * 0.3), st);
-      o.frequency.exponentialRampToValueAtTime(base * (1.1 + Math.random() * 0.4), st + 0.05);
-      this._env(g, st, 0.008, 0.035, 0.07);
-      o.connect(g).connect(pan);
-      o.start(st); o.stop(st + 0.12);
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.exponentialRampToValueAtTime(0.012, st + dur * 0.3);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+      o.connect(g).connect(bp);
+      o.start(st); o.stop(st + dur + 0.02);
+      mod.start(st); mod.stop(st + dur + 0.02);
     }
   }
 
@@ -458,7 +471,7 @@ export class AudioEngine {
 
   // ---------------- UI sounds ----------------
   hover() {
-    if (!this.ctx || !this.enabled) return;
+    if (!this.ctx || !this.enabled || isTouchDevice()) return;
     const ctx = this.ctx, t = this.now;
     const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 1320;
     const g = ctx.createGain();
@@ -467,14 +480,15 @@ export class AudioEngine {
   }
 
   click() {
+    // soft wooden "tok" rather than a beep
     if (!this.ctx || !this.enabled) return;
     const ctx = this.ctx, t = this.now;
-    const o = ctx.createOscillator(); o.type = 'triangle';
-    o.frequency.setValueAtTime(520, t);
-    o.frequency.exponentialRampToValueAtTime(880, t + 0.08);
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(260, t);
+    o.frequency.exponentialRampToValueAtTime(140, t + 0.07);
     const g = ctx.createGain();
-    this._env(g, t, 0.005, 0.12, 0.14);
-    o.connect(g).connect(this.ui); o.start(t); o.stop(t + 0.2);
+    this._env(g, t, 0.003, 0.09, 0.08);
+    o.connect(g).connect(this.ui); o.start(t); o.stop(t + 0.12);
   }
 
   whoosh(dur = 1.4) {

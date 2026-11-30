@@ -31,18 +31,29 @@ export class Engine {
     renderer.setPixelRatio(this.pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
+    // HDR buffer only where the GPU can render to it; otherwise plain 8-bit.
+    const ext = renderer.extensions;
+    const halfFloat = ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float');
     const rt = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
-      type: THREE.HalfFloatType,
-      samples: q.name === 'low' ? 0 : 4,
+      type: halfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      samples: q.msaa,
+    });
+    this.minPixelRatio = q.minPixelRatio;
+    this.lost = false;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.lost = true;
+      this.onLost?.();
     });
     this.composer = new EffectComposer(renderer, rt);
     this.composer.setPixelRatio(this.pixelRatio);
     this.composer.setSize(window.innerWidth, window.innerHeight);
     this.renderPass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
     this.composer.addPass(this.renderPass);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.6, 0.6, 0.85);
-    this.bloom.enabled = q.bloom;
-    this.composer.addPass(this.bloom);
+    if (q.bloom) {
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.6, 0.6, 0.85);
+      this.composer.addPass(this.bloom);
+    }
     // gentle colour grade in linear HDR: vibrance + warm/cool split
     this.grade = new ShaderPass({
       uniforms: { tDiffuse: { value: null }, uSat: { value: 1.12 }, uWarm: { value: 0.0 } },
@@ -78,10 +89,12 @@ export class Engine {
     this.renderPass.scene = c.scene;
     this.renderPass.camera = c.camera;
     const b = c.bloom || { strength: 0.5, radius: 0.6, threshold: 0.85 };
-    this.bloom.strength = b.strength;
-    this.bloom.radius = b.radius;
-    this.bloom.threshold = b.threshold;
-    this.bloom.enabled = quality.get().bloom && b.strength > 0;
+    if (this.bloom) {
+      this.bloom.strength = b.strength;
+      this.bloom.radius = b.radius;
+      this.bloom.threshold = b.threshold;
+      this.bloom.enabled = b.strength > 0;
+    }
     this.renderer.toneMappingExposure = c.exposure ?? 1;
     this.grade.uniforms.uSat.value = c.saturation ?? 1.12;
     this.grade.uniforms.uWarm.value = c.warm ?? 0;
@@ -110,7 +123,7 @@ export class Engine {
     this.timer.update();
     const raw = this.timer.getDelta();
     const dt = Math.min(raw, 1 / 20);
-    if (document.hidden) return;
+    if (document.hidden || this.lost) return;
     uTime.value += dt;
     // simple adaptive resolution
     this.fpsAcc += Math.min(raw, 0.5);
@@ -119,10 +132,10 @@ export class Engine {
       this.fps = this.fpsFrames / this.fpsAcc;
       this.fpsAcc = 0;
       this.fpsFrames = 0;
-      if (this.fps < 38 && this.pixelRatio > 0.75) {
+      if (this.fps < 38 && this.pixelRatio > this.minPixelRatio) {
         this.lowFpsTime++;
         if (this.lowFpsTime >= 3) {
-          this.setPixelRatio(Math.max(0.75, this.pixelRatio - 0.25));
+          this.setPixelRatio(Math.max(this.minPixelRatio, this.pixelRatio - 0.2));
           this.lowFpsTime = 0;
         }
       } else this.lowFpsTime = 0;
