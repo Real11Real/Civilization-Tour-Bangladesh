@@ -35,16 +35,21 @@ On the timeline: `←` `→` change era, `Space` play/pause, `Enter` enter the s
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
-npm run preview
+npm run dev      # opens http://localhost:5173/dev.html (live source)
+npm run site     # production build, copied to index.html + assets/ at the repo root
 ```
+
+`dev.html` is the source entry. The root `index.html` and `assets/` are the built site, committed so that GitHub Pages can serve it straight from the branch. After changing code, run `npm run site` and commit the result.
 
 Deep links: `#<id>` (e.g. `#pala`, `#modern`), or `?world=<id>` to jump straight into a world. Era ids: `wari`, `pundra`, `pala`, `sultanate`, `mughal`, `colonial`, `language`, `liberation`, `modern`.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages on every push to `main` or to the `ccr-0ac8df84-uxn8zh` branch (currently the repository’s default branch). Enable it once in the repository’s **Settings → Pages → Source: GitHub Actions**, then run the workflow from the Actions tab (or push a commit).
+Live site: https://real11real.github.io/Civilization-Tour-Bangladesh/
+
+GitHub Pages is set to **Deploy from a branch** (root folder), so every push that includes a fresh `npm run site` build updates the site. `.nojekyll` makes Pages serve the files as they are.
+
+If you switch **Settings → Pages → Source** to **GitHub Actions** instead, `.github/workflows/deploy.yml` builds from source on every push to `main` (or when run manually from the Actions tab), and the committed build is no longer needed.
 
 ## How it is built
 

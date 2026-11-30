@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Interactive 3D time-travel through the civilizations of Bangladesh, from Wari-Bateshwar to modern Dhaka.",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open /dev.html",
     "build": "vite build",
+    "site": "vite build && node scripts/publish-site.mjs",
     "preview": "vite preview",
     "geo": "node scripts/build-geo.mjs"
   },
