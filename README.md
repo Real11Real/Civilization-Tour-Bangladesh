@@ -44,7 +44,7 @@ Deep links: `#<id>` (e.g. `#pala`, `#modern`), or `?world=<id>` to jump straight
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages on every push to `main`. Enable it once in the repository’s **Settings → Pages → Source: GitHub Actions**.
+`.github/workflows/deploy.yml` builds and publishes `dist/` to GitHub Pages on every push to `main` or to the `ccr-0ac8df84-uxn8zh` branch (currently the repository’s default branch). Enable it once in the repository’s **Settings → Pages → Source: GitHub Actions**, then run the workflow from the Actions tab (or push a commit).
 
 ## How it is built
 
