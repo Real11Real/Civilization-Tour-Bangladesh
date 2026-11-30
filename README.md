@@ -47,9 +47,9 @@ Deep links: `#<id>` (e.g. `#pala`, `#modern`), or `?world=<id>` to jump straight
 
 Live site: https://real11real.github.io/Civilization-Tour-Bangladesh/
 
-GitHub Pages is set to **Deploy from a branch** (root folder), so every push that includes a fresh `npm run site` build updates the site. `.nojekyll` makes Pages serve the files as they are.
+`.github/workflows/deploy.yml` builds the site from source and publishes it to GitHub Pages on every push to `main` or `ccr-0ac8df84-uxn8zh`, and can also be run by hand from the Actions tab.
 
-If you switch **Settings → Pages → Source** to **GitHub Actions** instead, `.github/workflows/deploy.yml` builds from source on every push to `main` (or when run manually from the Actions tab), and the committed build is no longer needed.
+The committed `index.html` + `assets/` (from `npm run site`) are a fallback for when Pages builds straight from the branch (Settings → Pages → "Deploy from a branch", root folder). `.nojekyll` makes Pages serve those files as they are.
 
 ## How it is built
 

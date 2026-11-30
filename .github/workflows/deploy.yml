@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, ccr-0ac8df84-uxn8zh]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: cp dist/dev.html dist/index.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
